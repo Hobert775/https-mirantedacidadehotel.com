@@ -1,0 +1,14 @@
+# Mirante da Cidade Hotel
+- [x] Correct the hotel name everywhere and redesign the experience with the polished editorial character of the supplied luxury-hotel reference.
+- [x] Add new AI-generated Lisbon imagery, a cinematic arrival film, and a wellness film, all identified as concept media.
+- [x] Change the confirmed hotel setting and all destination content to Lisbon.
+- [x] Build bilingual editorial homepage and all requested hotel pages.
+- [x] Add reservation preview, gallery and mobile navigation.
+- [x] Deliver website concept with sitemap, wireframes and brand guide.
+- [x] Check desktop/mobile navigation and reservation preview; run lint.
+- [x] Starting rate confirmed: €319 per room, per night.
+- [ ] Connect mirantedacidadehotel.com: DNS records still point at a placeholder page.
+- [ ] Publish the site so a connected domain can serve it.
+- [ ] Live booking and secure payment await a real booking engine address.
+- [ ] Verified contact details, reviews and press await hotel information.
+- [ ] CMS, newsletter delivery and analytics await production setup decisions.
