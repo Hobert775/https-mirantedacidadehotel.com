@@ -12,25 +12,38 @@ const roomCards = [
 ] as const;
 
 export function HomePage() {
-  const { t } = useHotel();
+  const { t, siteConfig } = useHotel();
+  const { brand, hero, team, rooms, sections } = siteConfig;
+
   return <main id="main-content">
     <section className="home-hero">
-      <CinematicMedia src={hotelVideos.arrival} poster={hotelImages.terrace} alt={t('A golden-hour rooftop terrace above Lisbon and the Tagus — AI concept image', 'Um terraço ao pôr do sol sobre Lisboa e o Tejo — imagem conceptual de IA')} eager/>
+      {hero.mediaMode === 'image' ? (
+        <img
+          className="hero-media"
+          src={hotelImages[hero.imageKey]}
+          alt={t(`${brand.hotelName} exterior in ${brand.hotelCity}`, `Exterior do ${brand.hotelName} em ${brand.hotelCity}`)}
+          width={1792}
+          height={1008}
+          fetchPriority="high"
+        />
+      ) : (
+        <CinematicMedia src={hotelVideos.arrival} poster={hotelImages[hero.imageKey]} alt={t('A golden-hour rooftop terrace above Lisbon and the Tagus — AI concept image', 'Um terraço ao pôr do sol sobre Lisboa e o Tejo — imagem conceptual de IA')} eager/>
+      )}
       <div className="hero-shade"/>
       <div className="hero-content">
-        <p className="eyebrow"><span className="little-line"/>{HOTEL_NAME.toUpperCase()}</p>
-        <h1>{t('Lisbon, from a', 'Lisboa, de uma')}<br/><em>{t('higher perspective.', 'perspetiva mais alta.')}</em></h1>
-        <p>{t('A quieter way to see the city. An intimate five-star retreat above the rooftops, shaped by Portuguese light, craft, and hospitality.', 'Uma forma mais tranquila de ver a cidade. Um refúgio íntimo de cinco estrelas acima dos telhados, inspirado pela luz, pelos ofícios e pela hospitalidade portuguesa.')}</p>
-        <Link to="/about" className="hero-link">{t('Discover the hotel', 'Descubra o hotel')}<ArrowUpRight size={17}/></Link>
+        <p className="eyebrow"><span className="little-line"/>{brand.hotelName.toUpperCase()}</p>
+        <h1>{t(hero.titleEn, hero.titlePt)}<br/><em>{t(hero.italicEn, hero.italicPt)}</em></h1>
+        <p>{t(hero.subtitleEn, hero.subtitlePt)}</p>
+        <Link to="/about" className="hero-link">{t(hero.ctaEn, hero.ctaPt)}<ArrowUpRight size={17}/></Link>
       </div>
       <div className="hero-bottom">
         <a href="#welcome"><ArrowDown size={15}/>{t('SCROLL TO DISCOVER', 'DESÇA PARA DESCOBRIR')}</a>
-        <span className="hero-media-note">{t('AI-GENERATED CONCEPT FILM', 'VÍDEO CONCEPTUAL GERADO POR IA')}</span>
-        <span>38°43′ N &nbsp; 9°08′ W</span>
+        {brand.showConceptNotice && <span className="hero-media-note">{hero.mediaMode === 'image' ? t('AI-GENERATED EDITORIAL HERO', 'IMAGEM HERO EDITORIAL GERADA POR IA') : t('AI-GENERATED CONCEPT FILM', 'VÍDEO CONCEPTUAL GERADO POR IA')}</span>}
+        <span>{brand.coordinates}</span>
       </div>
     </section>
 
-    <BookingForm compact/>
+    {sections.bookingBar && <BookingForm compact/>}
 
     <section id="welcome" className="intro-section">
       <div className="intro-kicker">
@@ -50,7 +63,7 @@ export function HomePage() {
       </div>
     </section>
 
-    <section className="editorial-links" aria-label={t('Discover the hotel', 'Descubra o hotel')}>
+    {sections.editorialCards && <section className="editorial-links" aria-label={t('Discover the hotel', 'Descubra o hotel')}>
       {[
         { to: '/dining', image: hotelImages.dining, title: 'The Portuguese table', pt: 'A mesa portuguesa', label: 'DINE', ptLabel: 'GASTRONOMIA' },
         { to: '/neighborhood', image: hotelImages.neighborhood, title: 'Lisbon, intimately', pt: 'Lisboa, de perto', label: 'DESTINATION', ptLabel: 'DESTINO' },
@@ -61,7 +74,7 @@ export function HomePage() {
         <div><span>{t(item.label, item.ptLabel)}</span><h3>{t(item.title, item.pt)}</h3></div>
         <ArrowUpRight size={22}/>
       </Link>)}
-    </section>
+    </section>}
 
     <section className="rooms-section section-space">
       <div className="section-heading">
@@ -69,15 +82,25 @@ export function HomePage() {
         <Link className="text-link" to="/rooms">{t('All rooms & suites', 'Todos os quartos & suites')}<ArrowUpRight size={16}/></Link>
       </div>
       <div className="room-grid">
-        {roomCards.map(item => <Link to="/rooms" key={item.name} className="room-card">
-          <div className="image-frame"><img src={hotelImages[item.image]} alt={t(item.name + ' concept', item.pt + ' — conceito')} width={1472} height={1104} loading="lazy"/><span className="image-arrow"><ArrowUpRight size={21}/></span></div>
-          <div className="room-title"><h3>{t(item.name, item.pt)}</h3><span>{t(item.note, item.ptNote)}</span></div>
-          <p>{t(item.description, item.ptDescription)}</p>
+        {rooms.map(item => <Link to="/rooms" key={item.id} className="room-card">
+          <div className="image-frame"><img src={hotelImages[item.imageKey]} alt={t(item.nameEn + ' concept', item.namePt + ' — conceito')} width={1472} height={1104} loading="lazy"/><span className="image-arrow"><ArrowUpRight size={21}/></span></div>
+          <div className="room-title"><h3>{t(item.nameEn, item.namePt)}</h3><span>{t(item.rateEn, item.ratePt)}</span></div>
+          <p>{t(item.descriptionEn, item.descriptionPt)}</p>
         </Link>)}
       </div>
     </section>
 
-    <section className="dining-preview">
+    {team.enabled && <section className="destination-feature">
+      <div className="destination-copy">
+        <p className="eyebrow">{t(team.eyebrowEn, team.eyebrowPt)}</p>
+        <h2>{t(team.titleEn, team.titlePt)}</h2>
+        <p>{t(team.bodyEn, team.bodyPt)}</p>
+        <Link to="/contact" className="text-link">{t('Meet our concierge', 'Contactar a nossa equipa')}<ArrowUpRight size={17}/></Link>
+      </div>
+      <div className="destination-image"><img src={hotelImages[team.imageKey]} alt={t(`${brand.hotelName} hospitality team welcoming guests at the entrance`, `Equipa do ${brand.hotelName} a receber hóspedes à entrada`)} loading="lazy" width={1472} height={1104}/></div>
+    </section>}
+
+    {sections.diningPreview && <section className="dining-preview">
       <div className="dining-image"><img src={hotelImages.dining} alt={t('Portuguese ingredients served outdoors — dining concept', 'Ingredientes portugueses servidos ao ar livre — conceito gastronómico')} loading="lazy" width={1472} height={1104}/></div>
       <div className="dining-copy">
         <p className="eyebrow">{t('AT OUR TABLE', 'À NOSSA MESA')}</p>
@@ -86,12 +109,12 @@ export function HomePage() {
         <Link to="/dining" className="text-link">{t('Discover dining', 'Descubra a gastronomia')}<ArrowUpRight size={17}/></Link>
         <span className="dining-note">{t('From the first coffee to the last glass.', 'Do primeiro café ao último copo.')}</span>
       </div>
-    </section>
+    </section>}
 
-    <section className="wellness-feature section-space">
+    {sections.wellnessFeature && <section className="wellness-feature section-space">
       <div className="wellness-film">
         <CinematicMedia src={hotelVideos.wellness} poster={hotelImages.wellness} alt={t('A limestone wellness pool — AI concept image', 'Piscina de bem-estar em pedra calcária — imagem conceptual de IA')}/>
-        <span className="film-caption">{t('AI-GENERATED WELLNESS CONCEPT FILM', 'VÍDEO CONCEPTUAL DE BEM-ESTAR GERADO POR IA')}</span>
+        {brand.showConceptNotice && <span className="film-caption">{t('AI-GENERATED WELLNESS CONCEPT FILM', 'VÍDEO CONCEPTUAL DE BEM-ESTAR GERADO POR IA')}</span>}
       </div>
       <div className="wellness-copy">
         <p className="eyebrow">{t('THE ART OF SLOWING DOWN', 'A ARTE DE ABRANDAR')}</p>
@@ -99,9 +122,9 @@ export function HomePage() {
         <p>{t('A quiet pool, restorative rituals, and unhurried mornings. Wellness at Mirante is less about doing more and more about feeling present.', 'Uma piscina tranquila, rituais restauradores e manhãs sem pressa. O bem-estar no Mirante não consiste em fazer mais, mas em estar verdadeiramente presente.')}</p>
         <Link to="/wellness" className="text-link">{t('Explore wellness', 'Explorar bem-estar')}<ArrowUpRight size={17}/></Link>
       </div>
-    </section>
+    </section>}
 
-    <section className="destination-feature">
+    {sections.destinationFeature && <section className="destination-feature">
       <div className="destination-copy">
         <p className="eyebrow">{t('LISBON, THROUGH A LOCAL LENS', 'LISBOA, COM UM OLHAR LOCAL')}</p>
         <h2>{t('Follow the light.', 'Siga a luz.')}<br/><em>{t('Find your own Lisbon.', 'Descubra a sua Lisboa.')}</em></h2>
@@ -109,20 +132,20 @@ export function HomePage() {
         <Link to="/experiences" className="text-link">{t('Explore Lisbon experiences', 'Explorar experiências em Lisboa')}<ArrowUpRight size={17}/></Link>
       </div>
       <div className="destination-image"><img src={hotelImages.neighborhood} alt={t('A quiet tiled Lisbon lane above the Tagus — AI concept image', 'Uma rua tranquila de Lisboa com azulejos e vista para o Tejo — imagem conceptual de IA')} loading="lazy" width={1472} height={1104}/></div>
-    </section>
+    </section>}
 
-    <section className="quote-section">
+    {sections.quoteSection && <section className="quote-section">
       <p className="eyebrow">{t('THE MIRANTE WAY', 'A FORMA MIRANTE')}</p>
       <h2>“{t('The river catches the evening light.', 'O rio reflete a luz do entardecer.')}<br/>{t('The city carries on below.', 'A cidade continua lá em baixo.')}<br/><em>{t('Up here, there is nowhere else to be.', 'Aqui em cima, não há outro lugar para estar.')}”</em></h2>
-      <span>{t('A NOTE FROM MIRANTE DA CIDADE HOTEL', 'UMA NOTA DO MIRANTE DA CIDADE HOTEL')}</span>
-    </section>
+      <span>{t(`A NOTE FROM ${brand.hotelName.toUpperCase()}`, `UMA NOTA DO ${brand.hotelName.toUpperCase()}`)}</span>
+    </section>}
 
-    <section className="section-space gallery-preview">
+    {sections.galleryPreview && <section className="section-space gallery-preview">
       <div className="section-heading"><div><p className="eyebrow">{t('A CLOSER LOOK', 'UM OLHAR MAIS PRÓXIMO')}</p><h2>{t('A glimpse', 'Um olhar')} <em>{t('of Mirante.', 'sobre o Mirante.')}</em></h2></div><Link to="/gallery" className="text-link">{t('View the gallery', 'Ver a galeria')}<ArrowUpRight size={16}/></Link></div>
       <div className="gallery-strip">
-        {[hotelImages.suite, hotelImages.terrace, hotelImages.wellness, hotelImages.neighborhood].map((image, index) => <Link to="/gallery" key={image}><img src={image} width={700} height={800} loading="lazy" alt={t(['Suite concept', 'Terrace concept', 'Wellness concept', 'Lisbon concept'][index] ?? 'Mirante concept', ['Conceito de suite', 'Conceito de terraço', 'Conceito de bem-estar', 'Conceito de Lisboa'][index] ?? 'Conceito Mirante')}/></Link>)}
+        {[hotelImages.exteriorHero, hotelImages.teamArrival, hotelImages.suite, hotelImages.terrace].map((image, index) => <Link to="/gallery" key={image}><img src={image} width={700} height={800} loading="lazy" alt={t(['Exterior hero concept', 'Hotel team concept', 'Suite concept', 'Terrace concept'][index] ?? 'Mirante concept', ['Conceito exterior', 'Conceito equipa do hotel', 'Conceito de suite', 'Conceito de terraço'][index] ?? 'Conceito Mirante')}/></Link>)}
       </div>
-      <p className="concept-caption">{t('AI-generated concept imagery and films illustrate the proposed hotel; they are not photographs of an existing property.', 'As imagens e os vídeos conceptuais gerados por IA ilustram o hotel proposto; não são fotografias de uma propriedade existente.')}</p>
-    </section>
+      {brand.showConceptNotice && <p className="concept-caption">{t('AI-generated concept imagery and films illustrate the proposed hotel; they are not photographs of an existing property.', 'As imagens e os vídeos conceptuais gerados por IA ilustram o hotel proposto; não são fotografias de uma propriedade existente.')}</p>}
+    </section>}
   </main>;
 }

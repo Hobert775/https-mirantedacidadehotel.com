@@ -12,25 +12,28 @@ export const navigation = [
   { to: '/about', en: 'Our Story', pt: 'A Nossa História' },
 ] satisfies { to: '/rooms' | '/dining' | '/wellness' | '/experiences' | '/neighborhood' | '/about'; en: string; pt: string }[];
 
-function Wordmark({ onClick }: { onClick?: () => void }) {
-  return <Link to="/" className="wordmark" aria-label={`${HOTEL_NAME} home`} onClick={onClick}>
-    <span>MIRANTE</span><small>DA CIDADE HOTEL</small>
+function Wordmark({ onClick, hotelName }: { onClick?: () => void; hotelName: string }) {
+  const parts = hotelName.trim().split(/\s+/);
+  const firstWord = parts[0] ?? 'MIRANTE';
+  const restWords = parts.slice(1).join(' ') || 'DA CIDADE HOTEL';
+  return <Link to="/" className="wordmark" aria-label={`${hotelName} home`} onClick={onClick}>
+    <span>{firstWord.toUpperCase()}</span><small>{restWords.toUpperCase()}</small>
   </Link>;
 }
 
 export function HotelHeader() {
-  const { t, language, setLanguage } = useHotel();
+  const { t, language, setLanguage, siteConfig } = useHotel();
   const [open, setOpen] = useState(false);
   const hydrated = useHydrated();
   return <>
     <a className="skip-link" href="#main-content">{t('Skip to content', 'Saltar para o conteúdo')}</a>
     <div className="topline">
-      <span><MapPin size={11}/> LISBON, PORTUGAL</span>
-      <span className="topline-center">{t('A QUIETER WAY TO SEE THE CITY', 'UMA FORMA MAIS TRANQUILA DE VER A CIDADE')}</span>
+      <span><MapPin size={11}/> {siteConfig.brand.hotelCity.toUpperCase()}, PORTUGAL</span>
+      <span className="topline-center">{t(siteConfig.brand.taglineEn, siteConfig.brand.taglinePt)}</span>
       <Link to="/contact">{t('Contact & getting here', 'Contactos & como chegar')}<ArrowUpRight size={11}/></Link>
     </div>
     <header className="hotel-header">
-      <Wordmark onClick={() => setOpen(false)}/>
+      <Wordmark hotelName={siteConfig.brand.hotelName} onClick={() => setOpen(false)}/>
       <nav className="desktop-nav" aria-label={t('Main navigation', 'Navegação principal')}>
         {navigation.map(item => <Link key={item.to} to={item.to} activeProps={{ className: 'nav-active' }}>{t(item.en, item.pt)}</Link>)}
       </nav>
@@ -49,7 +52,7 @@ export function HotelHeader() {
 }
 
 export function HotelFooter() {
-  const { t } = useHotel();
+  const { t, siteConfig } = useHotel();
   return <>
     <section className="reserve-section">
       <p className="eyebrow">{t('YOUR LISBON PERSPECTIVE', 'A SUA PERSPETIVA DE LISBOA')}</p>
@@ -59,12 +62,12 @@ export function HotelFooter() {
     </section>
     <footer className="hotel-footer">
       <div className="footer-top">
-        <div className="footer-brand"><Wordmark/><p>{t('A quieter way to see the city.', 'Uma forma mais tranquila de ver a cidade.')}</p><span className="footer-location">Lisbon, Portugal</span><Link to="/contact" className="text-link">{t('Contact the hotel', 'Contactar o hotel')}<ArrowUpRight size={13}/></Link></div>
+        <div className="footer-brand"><Wordmark hotelName={siteConfig.brand.hotelName}/><p>{t('A quieter way to see the city.', 'Uma forma mais tranquila de ver a cidade.')}</p><span className="footer-location">{siteConfig.brand.hotelCity}, Portugal</span><Link to="/contact" className="text-link">{t('Contact the hotel', 'Contactar o hotel')}<ArrowUpRight size={13}/></Link></div>
         <div className="footer-links"><p className="eyebrow">{t('EXPLORE', 'EXPLORAR')}</p>{navigation.slice(0, 4).map(item => <Link key={item.to} to={item.to}>{t(item.en, item.pt)}</Link>)}</div>
         <div className="footer-links"><p className="eyebrow">{t('DISCOVER', 'DESCOBRIR')}</p><Link to="/about">{t('Our story', 'A nossa história')}</Link><Link to="/neighborhood">{t('Lisbon guide', 'Guia de Lisboa')}</Link><Link to="/gallery">{t('Gallery', 'Galeria')}</Link><Link to="/contact">{t('Contact & directions', 'Contactos & direções')}</Link></div>
         <div className="newsletter"><p className="eyebrow">{t('A NOTE FROM LISBON', 'NOTÍCIAS DE LISBOA')}</p><p>{t('Seasonal stories. Local discoveries. A reason to return.', 'Histórias da estação. Descobertas locais. Um motivo para voltar.')}</p><Link className="newsletter-link" to="/contact">{t('Stay in touch', 'Fique em contacto')}<ArrowRight size={18}/></Link><small>{t('Newsletter subscriptions will open at launch.', 'As subscrições da newsletter abrem no lançamento.')}</small></div>
       </div>
-      <div className="footer-bottom"><span>© {HOTEL_NAME} · {t('Website concept', 'Conceito de website')}</span><Link to="/privacy">{t('Privacy & cookies', 'Privacidade & cookies')}</Link><span>EN / PT</span></div>
+      <div className="footer-bottom"><span>© {siteConfig.brand.hotelName} · {t('Website concept', 'Conceito de website')}</span><div><Link to="/privacy">{t('Privacy & cookies', 'Privacidade & cookies')}</Link> · <a href="/admin">{t('Admin', 'Admin')}</a></div><span>EN / PT</span></div>
     </footer>
     <Link to="/book" className="mobile-booking">{t('Reserve your stay', 'Reserve a sua estadia')}<ArrowUpRight size={17}/></Link>
   </>;

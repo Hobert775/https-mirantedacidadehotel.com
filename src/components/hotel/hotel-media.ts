@@ -14,6 +14,8 @@ export const hotelImages = {
   neighborhood: neighborhood.url,
   room: room.url,
   dining: dining.url,
+  exteriorHero: '/images/hero-hotel-exterior.jpg',
+  teamArrival: '/images/hotel-team-arrival.jpg',
 };
 
 export const hotelVideos = {

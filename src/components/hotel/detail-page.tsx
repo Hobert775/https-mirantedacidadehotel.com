@@ -31,19 +31,50 @@ export const details = {
 } satisfies Record<DetailKind, DetailContent>;
 
 export function DetailPage({ kind }: { kind: DetailKind }) {
-  const { t } = useHotel();
+  const { t, siteConfig } = useHotel();
   const page = details[kind];
+
+  const dynamicItems =
+    kind === 'rooms'
+      ? siteConfig.rooms.map((room) => [
+          room.nameEn,
+          room.namePt,
+          room.descriptionEn,
+          room.descriptionPt,
+          room.rateEn,
+          room.ratePt,
+        ])
+      : kind === 'contact'
+        ? [
+            page.items[0] ?? [],
+            [
+              'Getting here',
+              'Como chegar',
+              siteConfig.operations.contactAddress || (page.items[1]?.[2] ?? ''),
+              siteConfig.operations.contactAddress || (page.items[1]?.[3] ?? ''),
+            ],
+            [
+              'Keep in touch',
+              'Fique em contacto',
+              [siteConfig.operations.contactEmail, siteConfig.operations.contactPhone].filter(Boolean).join(' · ') ||
+                (page.items[2]?.[2] ?? ''),
+              [siteConfig.operations.contactEmail, siteConfig.operations.contactPhone].filter(Boolean).join(' · ') ||
+                (page.items[2]?.[3] ?? ''),
+            ],
+          ]
+        : page.items;
+
   return <main id="main-content" className="detail-page">
     <section className="detail-hero">
       <img src={hotelImages[page.image]} width={1792} height={1008} fetchPriority="high" alt={t(page.title + ' — AI concept image', page.pt + ' — imagem conceptual de IA')}/>
       <div className="detail-hero-shade"/>
-      <div className="detail-hero-copy"><p className="eyebrow">{HOTEL_NAME.toUpperCase()}</p><h1>{t(page.title, page.pt)}</h1><p>{t(page.line, page.pl)}</p></div>
+      <div className="detail-hero-copy"><p className="eyebrow">{siteConfig.brand.hotelName.toUpperCase()}</p><h1>{t(page.title, page.pt)}</h1><p>{t(page.line, page.pl)}</p></div>
     </section>
     <section className="detail-summary"><p>{t(page.desc, page.pd)}</p>{kind !== 'book' && kind !== 'privacy' && <Link to="/book" className="text-link">{t('Plan your stay', 'Planeie a sua estadia')}<ArrowUpRight size={17}/></Link>}</section>
     {kind === 'book' && <section className="detail-booking"><BookingForm/></section>}
     {kind === 'gallery'
       ? <div className="detail-gallery">{Object.entries(hotelImages).map(([name, url]) => <figure key={name}><img src={url} alt={t(name + ' — AI concept image', 'Conceito gerado por IA: ' + name)} loading="lazy" width={1472} height={1104}/><figcaption>{t('AI-generated editorial concept image', 'Imagem conceptual editorial gerada por IA')}</figcaption></figure>)}</div>
-      : <section className="detail-grid">{page.items.map((item, index) => <article key={item[0]}><span className="detail-number">0{index + 1}</span><h2>{t(item[0] ?? '', item[1] ?? '')}</h2><p>{t(item[2] ?? '', item[3] ?? '')}</p>{kind === 'rooms' && <Link to="/book" className="text-link">{item[0] === 'The City Room' ? t('From €319 / night', 'Desde 319 € / noite') : t('Rate on request', 'Tarifa sob consulta')}<ArrowUpRight size={14}/></Link>}</article>)}</section>}
-    <p className="concept-caption">{t('Website concept. AI-generated imagery, films, and proposed amenities are illustrative and require hotel confirmation.', 'Conceito de website. As imagens, os vídeos gerados por IA e as comodidades propostas são ilustrativos e requerem confirmação do hotel.')}</p>
+      : <section className="detail-grid">{dynamicItems.map((item, index) => <article key={`${item[0] ?? index}-${index}`}><span className="detail-number">0{index + 1}</span><h2>{t(item[0] ?? '', item[1] ?? '')}</h2><p>{t(item[2] ?? '', item[3] ?? '')}</p>{kind === 'rooms' && <Link to="/book" className="text-link">{t(item[4] ?? 'Rate on request', item[5] ?? 'Tarifa sob consulta')}<ArrowUpRight size={14}/></Link>}</article>)}</section>}
+    {siteConfig.brand.showConceptNotice && <p className="concept-caption">{t('Website concept. AI-generated imagery, films, and proposed amenities are illustrative and require hotel confirmation.', 'Conceito de website. As imagens, os vídeos gerados por IA e as comodidades propostas são ilustrativos e requerem confirmação do hotel.')}</p>}
   </main>;
 }

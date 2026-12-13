@@ -26,7 +26,7 @@ const QUICK_PROMPTS = [
 ] as const;
 
 export function ConciergeHelper() {
-  const { t, language } = useHotel();
+  const { t, language, siteConfig } = useHotel();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<HelperTab>('ask');
 
@@ -54,7 +54,9 @@ export function ConciergeHelper() {
       if (event.key === 'Escape') setOpen(false);
     }
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    if (!siteConfig.operations.conciergeEnabled) return null;
+
+  return () => window.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
   useEffect(() => {
@@ -197,6 +199,8 @@ export function ConciergeHelper() {
     }
   }
 
+  if (!siteConfig.operations.conciergeEnabled) return null;
+
   return (
     <div className="concierge-root">
       {open && (
@@ -257,7 +261,9 @@ export function ConciergeHelper() {
                   <div className="concierge-prompts">
                     {QUICK_PROMPTS.map((item) => {
                       const label = t(item.en, item.pt);
-                      return (
+                      if (!siteConfig.operations.conciergeEnabled) return null;
+
+  return (
                         <button
                           key={item.en}
                           type="button"

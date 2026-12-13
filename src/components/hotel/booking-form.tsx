@@ -9,7 +9,7 @@ export function validateStay(arrival: string, departure: string): 'missing' | 'o
 }
 
 export function BookingForm({ compact = false }: { compact?: boolean }) {
-  const { t } = useHotel();
+  const { t, siteConfig } = useHotel();
   const [arrival, setArrival] = useState('');
   const [departure, setDeparture] = useState('');
   const [message, setMessage] = useState('');
@@ -17,11 +17,23 @@ export function BookingForm({ compact = false }: { compact?: boolean }) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const issue = validateStay(arrival, departure);
-    setMessage(issue === 'missing'
-      ? t('Please choose arrival and departure dates.', 'Escolha as datas de chegada e partida.')
-      : issue === 'order'
-        ? t('Departure must be after arrival.', 'A partida deve ser posterior à chegada.')
-        : t('Your dates are ready. This is a reservation preview; live availability and payment are not connected yet. No reservation has been made.', 'As suas datas estão prontas. Esta é uma pré-visualização; a disponibilidade e o pagamento ainda não estão ligados. Não foi efetuada qualquer reserva.'));
+    if (issue === 'missing') {
+      setMessage(t('Please choose arrival and departure dates.', 'Escolha as datas de chegada e partida.'));
+      return;
+    }
+    if (issue === 'order') {
+      setMessage(t('Departure must be after arrival.', 'A partida deve ser posterior à chegada.'));
+      return;
+    }
+    if (
+      siteConfig.operations.bookingMode === 'external' &&
+      /^https?:\/\//i.test(siteConfig.operations.bookingExternalUrl.trim())
+    ) {
+      window.open(siteConfig.operations.bookingExternalUrl.trim(), '_blank', 'noopener,noreferrer');
+      setMessage(t('Opening your booking engine in a new tab.', 'A abrir o motor de reservas num novo separador.'));
+      return;
+    }
+    setMessage(t('Your dates are ready. This is a reservation preview; live availability and payment are not connected yet. No reservation has been made.', 'As suas datas estão prontas. Esta é uma pré-visualização; a disponibilidade e o pagamento ainda não estão ligados. Não foi efetuada qualquer reserva.'));
   }
 
   return <div className={compact ? 'booking-wrap compact' : 'booking-wrap'}>
