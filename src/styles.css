@@ -343,3 +343,40 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+.concierge-root { position: fixed; right: 1rem; bottom: 4.5rem; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: .75rem; }
+.concierge-trigger { display: inline-flex; align-items: center; gap: .5rem; background: var(--primary); color: var(--primary-foreground); border: 1px solid var(--brass); padding: .75rem 1.1rem; font-size: .72rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; box-shadow: 0 12px 30px rgba(15, 28, 22, .22); }
+.concierge-trigger:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-foreground); }
+.concierge-panel { width: min(24rem, calc(100vw - 2rem)); max-height: min(36rem, calc(100vh - 8rem)); background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); box-shadow: 0 24px 60px rgba(15, 28, 22, .25); display: flex; flex-direction: column; overflow: hidden; }
+.concierge-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.15rem; background: var(--primary); color: var(--primary-foreground); }
+.concierge-header .eyebrow { margin: 0 0 .2rem; font-size: .56rem; letter-spacing: .14em; color: var(--brass); }
+.concierge-header h2 { margin: 0; font-family: var(--font-serif); font-size: 1.35rem; font-weight: 500; line-height: 1.1; }
+.concierge-close { background: transparent; border: 0; color: var(--primary-foreground); cursor: pointer; padding: .25rem; }
+.concierge-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); background: var(--secondary); }
+.concierge-tab { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .7rem .5rem; border: 0; background: transparent; color: var(--muted-foreground); font-size: .68rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.concierge-tab.active { background: var(--card); color: var(--foreground); border-bottom: 2px solid var(--accent); }
+.concierge-body { display: flex; flex-direction: column; min-height: 18rem; max-height: 27rem; }
+.concierge-messages { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: .65rem; }
+.concierge-bubble { padding: .7rem .85rem; font-size: .84rem; line-height: 1.45; max-width: 90%; }
+.concierge-bubble.assistant { align-self: flex-start; background: var(--muted); color: var(--foreground); border-left: 2px solid var(--brass); }
+.concierge-bubble.user { align-self: flex-end; background: var(--primary); color: var(--primary-foreground); }
+.concierge-prompts { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .25rem; }
+.concierge-chip { text-align: left; background: var(--card); border: 1px solid var(--border); color: var(--foreground); padding: .45rem .65rem; font-size: .74rem; line-height: 1.3; cursor: pointer; }
+.concierge-chip:hover { border-color: var(--accent); color: var(--accent); }
+.concierge-handoff { padding: .45rem 1rem; border-top: 1px solid var(--border); background: var(--ivory); }
+.concierge-handoff .text-link { font-size: .74rem; }
+.concierge-input-row { display: flex; gap: .5rem; padding: .75rem 1rem; border-top: 1px solid var(--border); background: var(--card); }
+.concierge-input-row input { flex: 1; min-width: 0; border: 1px solid var(--input); background: var(--background); padding: .55rem .7rem; font-size: .84rem; }
+.concierge-input-row .button-primary { padding: .55rem .85rem; min-height: auto; }
+.concierge-enquiry-form { padding: 1rem; overflow-y: auto; display: flex; flex-direction: column; gap: .75rem; }
+.concierge-enquiry-form label { display: flex; flex-direction: column; gap: .3rem; }
+.concierge-enquiry-form label > span { font-size: .58rem; font-weight: 500; letter-spacing: .12em; color: var(--muted-foreground); }
+.concierge-enquiry-form input, .concierge-enquiry-form select, .concierge-enquiry-form textarea { border: 1px solid var(--input); background: var(--background); padding: .55rem .65rem; font-size: .84rem; font-family: var(--font-sans); }
+.concierge-dates { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.concierge-status { margin: 0; font-size: .78rem; line-height: 1.4; padding: .55rem .7rem; }
+.concierge-status.error { background: rgba(160, 48, 30, .1); color: var(--destructive); }
+.concierge-status.success { background: var(--secondary); color: var(--foreground); border-left: 2px solid var(--primary); }
+
+@media (min-width: 1100px) {
+  .concierge-root { right: 1.75rem; bottom: 1.75rem; }
+}

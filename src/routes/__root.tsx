@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { HOTEL_NAME, HotelProvider } from '../components/hotel/hotel-context';
 import { HotelHeader, HotelFooter } from '../components/hotel/hotel-layout';
+import { ConciergeHelper } from '../components/hotel/concierge-helper';
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -126,7 +127,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <HotelProvider><HotelHeader /><Outlet /><HotelFooter /></HotelProvider>
+      <HotelProvider><HotelHeader /><Outlet /><HotelFooter /><ConciergeHelper /></HotelProvider>
     </QueryClientProvider>
   );
 }
